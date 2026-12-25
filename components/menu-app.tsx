@@ -249,7 +249,7 @@ export default function MenuApp({
             {isAr ? "English" : "العربية"}
           </button>
           <span className="text-xs font-bold tracking-widest">
-            {settings?.name_en || "BROASTED"} • KHAN YOUNIS
+            <TypewriterText text={`${settings?.name_en || "BROASTED"} • KHAN YOUNIS`} />
           </span>
           <a
             href="/admin"
@@ -505,7 +505,7 @@ export default function MenuApp({
           <div className="footer-mark grid h-20 w-20 place-items-center rounded-full">
             <img src="/brand/broasted-icon-cream.png" alt="" className="h-12 w-12 object-contain" />
           </div>
-          <p className="font-head mt-4 text-2xl font-extrabold tracking-wide">بروستد <span className="text-[#E9EAE4]">• Broasted</span></p>
+          <p className="font-head mt-4 text-2xl font-extrabold tracking-wide"><TypewriterText text="بروستد • Broasted" /></p>
           <span className="footer-divider mt-4 h-1 w-16 rounded-full" />
           <p className="mt-4 max-w-xl text-sm leading-7 text-[#fff0c8]">
             {isAr
