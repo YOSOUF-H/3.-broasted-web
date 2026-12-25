@@ -2,3 +2,113 @@
 @import 'tailwindcss';
 :root{--red:#C40001;--yellow:#FEB518;--cream:#E9EAE4;--ink:#271b17;--muted:#776d65;--font-body:'Tajawal',sans-serif;--font-head:'Baloo Bhaijaan 2',sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f8f6f0;color:var(--ink);font-family:var(--font-body)}button,input,textarea,select{font:inherit}button{cursor:pointer}.font-head{font-family:var(--font-head)}.brand-pattern{background-color:var(--red);background-image:url('/brand/broasted-pattern-tile-cream-transparent.webp');background-size:380px}.brand-shadow{box-shadow:0 18px 55px #4c09091f}.product-stage{perspective:1100px;touch-action:pan-y}.product-card{transform-style:preserve-3d;will-change:transform}.safe-bottom{padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+
+
+/* Broasted menu interaction + high-contrast brand palette */
+.menu-experience {
+  --menu-red: #C40001;
+  --menu-yellow: #FEB518;
+  --menu-cream: #E9EAE4;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 2.25rem;
+  border: 2px solid var(--menu-yellow);
+  border-radius: 2rem;
+  background: var(--menu-red);
+  color: var(--menu-cream);
+  box-shadow: 0 18px 48px rgb(196 0 1 / 18%);
+}
+.menu-experience::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .12;
+  background-image: url('/brand/broasted-pattern-tile-cream-transparent.webp');
+  background-size: 300px;
+}
+.menu-experience .menu-heading h1,
+.menu-experience .menu-heading p,
+.menu-experience h2 { color: var(--menu-cream); }
+.menu-experience .menu-heading p { color: var(--menu-yellow); }
+.menu-experience .menu-heading label {
+  border: 1px solid rgb(233 234 228 / 35%);
+  background: var(--menu-cream);
+  color: var(--menu-red);
+}
+.menu-experience .menu-heading input { color: var(--menu-red); }
+.menu-experience .menu-heading input::placeholder { color: rgb(196 0 1 / 65%); }
+.menu-experience .menu-categories {
+  scrollbar-width: thin;
+  scrollbar-color: var(--menu-yellow) transparent;
+}
+.menu-experience .product-stage {
+  border: 3px solid var(--menu-yellow);
+  background: var(--menu-yellow);
+  box-shadow: inset 0 0 0 8px rgb(196 0 1 / 7%), 0 16px 34px rgb(0 0 0 / 18%);
+}
+.menu-experience .product-stage > div:first-child { opacity: .18 !important; }
+.menu-experience .product-card {
+  border: 3px solid var(--menu-cream);
+  background: var(--menu-cream);
+  box-shadow: 0 18px 35px rgb(60 0 0 / 24%);
+}
+.menu-experience .menu-arrow {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 2px solid var(--menu-cream);
+  background: var(--menu-red);
+  color: var(--menu-cream);
+  transition: transform .18s ease, background .18s ease, color .18s ease;
+}
+.menu-experience .menu-arrow:hover:not(:disabled) {
+  transform: scale(1.08);
+  background: var(--menu-yellow);
+  color: var(--menu-red);
+}
+.menu-experience .menu-thumb {
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.menu-experience .menu-thumb:hover { transform: translateY(-4px); }
+.menu-experience .menu-thumb:focus-visible,
+.menu-experience button:focus-visible,
+.menu-experience input:focus-visible {
+  outline: 3px solid var(--menu-yellow);
+  outline-offset: 4px;
+}
+.menu-experience .brand-cta {
+  min-height: 58px;
+  border: 2px solid var(--menu-cream);
+  border-bottom: 6px solid var(--menu-red);
+  box-shadow: 0 8px 0 rgb(0 0 0 / 13%);
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+.menu-experience .brand-cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 10px 0 rgb(0 0 0 / 13%);
+}
+.menu-experience .brand-cta:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 rgb(0 0 0 / 13%);
+}
+.menu-experience .text-stone-600,
+.menu-experience .text-stone-500 { color: var(--menu-cream); }
+.menu-experience .text-stone-400 { color: var(--menu-red); }
+.menu-experience .text-\\[\\#C40001\\] { color: var(--menu-yellow); }
+.menu-experience .rounded-3xl.bg-white { background: var(--menu-cream); color: var(--menu-red); }
+@media (max-width: 640px) {
+  .menu-experience { margin-inline: .75rem; padding-inline: 1rem; border-radius: 1.5rem; }
+  .menu-experience .product-stage { min-height: 330px; }
+  .menu-experience .product-card { width: 76%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-experience *,
+  .menu-experience *::before,
+  .menu-experience *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
