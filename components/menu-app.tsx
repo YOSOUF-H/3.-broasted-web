@@ -292,8 +292,8 @@ export default function MenuApp({
           </a>
         </div>
       </section>
-      <section id="menu" className="mx-auto max-w-6xl px-4 pt-9">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <section id="menu" className="menu-experience mx-auto max-w-6xl px-4 py-7 sm:px-7 sm:py-9">
+        <div className="menu-heading mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold tracking-widest text-[#C40001]">
               THE MENU
@@ -312,12 +312,12 @@ export default function MenuApp({
             />
           </label>
         </div>
-        <div className="mb-7 flex gap-2 overflow-x-auto pb-2">
+        <div className="menu-categories mb-7 flex gap-2 overflow-x-auto pb-2">
           {categories.map((c) => (
             <button
               key={c.id}
               onClick={() => setCategory(c.id)}
-              className={`shrink-0 rounded-full px-5 py-2 text-sm font-bold transition ${category === c.id ? "bg-[#C40001] text-white shadow-md" : "bg-white text-stone-600 hover:bg-[#FEB518]/20"}`}
+              className={`shrink-0 rounded-full px-5 py-2 text-sm font-bold transition ${category === c.id ? "bg-[#FEB518] text-[#C40001] shadow-md" : "border border-[#E9EAE4]/40 bg-[#E9EAE4]/10 text-[#E9EAE4] hover:bg-[#FEB518]/20"}`}
             >
               {isAr ? c.name_ar : c.name_en}
             </button>
@@ -331,7 +331,7 @@ export default function MenuApp({
           <>
             <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_.95fr]">
               <div
-                className="product-stage relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[2rem] bg-[#f0e9d9] p-5 sm:min-h-[470px]"
+                className="product-stage relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[2rem] bg-[#FEB518] p-5 sm:min-h-[470px]"
                 onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
                 onTouchEnd={(e) => {
                   if (touchX.current !== null) {
@@ -355,7 +355,7 @@ export default function MenuApp({
                   return (
                     <motion.div
                       key={p.id}
-                      className="product-card absolute flex h-[82%] w-[75%] items-center justify-center rounded-[2rem] bg-white/70 p-3 shadow-xl"
+                      className="product-card absolute flex h-[82%] w-[75%] items-center justify-center rounded-[2rem] bg-[#E9EAE4] p-3 shadow-xl"
                       animate={{
                         x: offset * 75,
                         y: Math.abs(offset) * 12,
@@ -404,14 +404,14 @@ export default function MenuApp({
                 <button
                   onClick={() => move(-1)}
                   disabled={active === 0}
-                  className="absolute start-3 top-1/2 z-20 rounded-full bg-white/90 p-3 shadow disabled:opacity-30"
+                  className="menu-arrow absolute start-3 top-1/2 z-20 rounded-full bg-[#C40001] p-3 text-[#E9EAE4] shadow-lg disabled:opacity-30"
                 >
                   <ChevronRight />
                 </button>
                 <button
                   onClick={() => move(1)}
                   disabled={active === filtered.length - 1}
-                  className="absolute end-3 top-1/2 z-20 rounded-full bg-white/90 p-3 shadow disabled:opacity-30"
+                  className="menu-arrow absolute end-3 top-1/2 z-20 rounded-full bg-[#C40001] p-3 text-[#E9EAE4] shadow-lg disabled:opacity-30"
                 >
                   <ChevronLeft />
                 </button>
@@ -426,7 +426,7 @@ export default function MenuApp({
                     transition={{ duration: reduced ? 0 : 0.22 }}
                   >
                     <div className="mb-3 flex items-center gap-2">
-                      <span className="rounded-full bg-[#FEB518]/25 px-3 py-1 text-xs font-bold text-[#8b4d00]">
+                      <span className="rounded-full bg-[#FEB518] px-3 py-1 text-xs font-extrabold text-[#C40001]">
                         {current.is_featured
                           ? isAr
                             ? "الأكثر طلبًا"
@@ -444,10 +444,10 @@ export default function MenuApp({
                     <h2 className="font-head text-4xl font-extrabold">
                       {name(current)}
                     </h2>
-                    <p className="mt-3 max-w-lg leading-8 text-stone-600">
+                    <p className="mt-3 max-w-lg leading-8 text-[#E9EAE4]/90">
                       {desc(current)}
                     </p>
-                    <p className="mt-5 text-2xl font-extrabold text-[#C40001]">
+                    <p className="mt-5 text-3xl font-extrabold text-[#FEB518]">
                       {money(
                         current.variants.find((v) => v.is_available)
                           ?.price_minor ?? current.base_price_minor,
@@ -456,7 +456,7 @@ export default function MenuApp({
                     <button
                       disabled={!current.is_available}
                       onClick={() => openCustomize(current)}
-                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#C40001] px-7 py-4 font-head text-lg font-bold text-white shadow-lg transition hover:bg-[#a80000] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                      className="brand-cta mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#FEB518] px-7 py-4 font-head text-lg font-extrabold text-[#C40001] shadow-lg transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
                     >
                       <Plus />
                       {isAr ? "خصص وأضف للطلب" : "Customize & add"}
@@ -468,7 +468,7 @@ export default function MenuApp({
                     <button
                       key={p.id}
                       onClick={() => setActive(i)}
-                      className={`h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition ${i === active ? "border-[#C40001] ring-2 ring-[#C40001]/20" : "border-transparent bg-stone-100"}`}
+                      className={`menu-thumb h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition ${i === active ? "border-[#FEB518] ring-2 ring-[#FEB518]/50 scale-105" : "border-[#E9EAE4]/30 bg-[#C40001]"}`}
                     >
                       {p.image_url ? (
                         <img
