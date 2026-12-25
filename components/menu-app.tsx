@@ -18,6 +18,19 @@ import {
 import type { Category, Product, CartLine, Locale } from "@/lib/types";
 import { money as formatMoney, unitPrice } from "@/lib/types";
 
+function TypewriterText({ text, className = "" }: { text: string; className?: string }) {
+  const steps = Math.max(1, Array.from(text).length);
+  return (
+    <span
+      aria-label={text}
+      className={`hero-typewriter ${className}`}
+      style={{ "--typing-steps": steps } as React.CSSProperties}
+    >
+      <span aria-hidden="true">{text}</span>
+    </span>
+  );
+}
+
 export default function MenuApp({
   products = [],
   categories = [],
@@ -250,19 +263,17 @@ export default function MenuApp({
           alt="بروستد Broasted"
           className="hero-reveal hero-reveal-2 mx-auto mt-8 h-24 w-auto object-contain"
         />
-        <p className="hero-reveal hero-reveal-3 font-head mt-2 text-3xl font-extrabold">
-          {isAr ? "قائمتنا، على ذوقك" : "Your cravings, your choice"}
+        <p className="font-head mt-2 text-3xl font-extrabold">
+          <TypewriterText text={isAr ? "قائمتنا، على ذوقك" : "Your cravings, your choice"} />
         </p>
-        <p className="hero-reveal hero-reveal-4 mt-2 text-sm text-[#fff0c8]">
-          {isAr
-            ? "اختَر وجبتك واستمتع بالطعم المقرمش"
-            : "Choose your meal and enjoy the crunch"}
+        <p className="mt-2 text-sm text-[#fff0c8]">
+          <TypewriterText text={isAr ? "اختَر وجبتك واستمتع بالطعم المقرمش" : "Choose your meal and enjoy the crunch"} />
         </p>
         <a
           href="#menu"
           className="hero-reveal hero-reveal-5 mt-6 inline-flex rounded-full bg-[#FEB518] px-8 py-3 font-head text-lg font-bold text-[#C40001] shadow-lg"
         >
-          {isAr ? "ابدأ الطلب" : "Start order"} <ChevronLeft className="ms-2" />
+          <TypewriterText text={isAr ? "ابدأ الطلب" : "Start order"} /> <ChevronLeft className="ms-2" />
         </a>
       </header>
       <section className="mx-auto max-w-6xl px-4 pt-7">
@@ -489,21 +500,22 @@ export default function MenuApp({
           </>
         )}
       </section>
-      <footer className="brand-pattern mt-16 px-5 py-10 text-center text-[#FEB518]">
-        <img
-          src="/brand/broasted-icon-cream.png"
-          className="mx-auto h-14 w-14"
-        />
-        <p className="font-head mt-3 text-xl font-bold">بروستد • Broasted</p>
-        <p className="mt-2 text-sm">
-          {isAr
-            ? settings?.address_ar ||
-              "مواصي خانيونس — شمال مفترق شارع خمسة، مقابل كافيه نايس"
-            : settings?.address_en || "Mawasi, Khan Younis"}
-        </p>
-        <p className="mt-2 text-xs opacity-80">
-          © {new Date().getFullYear()} Broasted
-        </p>
+      <footer className="brand-footer brand-pattern mt-20 px-5 pb-8 pt-14 text-center text-[#FEB518]">
+        <div className="footer-inner mx-auto flex max-w-3xl flex-col items-center">
+          <div className="footer-mark grid h-20 w-20 place-items-center rounded-full">
+            <img src="/brand/broasted-icon-cream.png" alt="" className="h-12 w-12 object-contain" />
+          </div>
+          <p className="font-head mt-4 text-2xl font-extrabold tracking-wide">بروستد <span className="text-[#E9EAE4]">• Broasted</span></p>
+          <span className="footer-divider mt-4 h-1 w-16 rounded-full" />
+          <p className="mt-4 max-w-xl text-sm leading-7 text-[#fff0c8]">
+            {isAr
+              ? settings?.address_ar || "مواصي خانيونس — شمال مفترق شارع خمسة، مقابل كافيه نايس"
+              : settings?.address_en || "Mawasi, Khan Younis"}
+          </p>
+          <p className="mt-7 border-t border-[#FEB518]/25 pt-4 text-xs text-[#E9EAE4]/75">
+            © {new Date().getFullYear()} Broasted · {isAr ? "جميع الحقوق محفوظة" : "All rights reserved"}
+          </p>
+        </div>
       </footer>
       {count > 0 && (
         <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 p-3 backdrop-blur">
