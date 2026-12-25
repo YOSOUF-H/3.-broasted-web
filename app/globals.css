@@ -112,3 +112,30 @@
   .menu-experience *::before,
   .menu-experience *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Smooth curved transition from the hero into the warm page surface */
+.hero-section {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 4.5rem;
+}
+.hero-section::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  left: -12%;
+  bottom: -1px;
+  width: 124%;
+  height: 48px;
+  background: #f8f6f0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -4px 0 rgb(254 181 24 / 82%);
+}
+@media (min-width: 768px) {
+  .hero-section::after {
+    left: -8%;
+    width: 116%;
+    height: 62px;
+  }
+}
