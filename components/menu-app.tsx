@@ -258,11 +258,17 @@ export default function MenuApp({
             {isAr ? "الإدارة" : "Admin"}
           </a>
         </div>
-        <img
-          src="/brand/broasted-lockup-ar-en-cream.png"
-          alt="بروستد Broasted"
-          className="hero-reveal hero-reveal-2 mx-auto mt-8 h-24 w-auto object-contain"
-        />
+        <div className="hero-brand-lockup mx-auto mt-7 flex flex-col items-center" aria-label="بروستد Broasted">
+          <div className="flex items-center justify-center gap-2 sm:gap-4">
+            <TypewriterText text="بروستد" className="hero-brand-ar font-head text-6xl font-extrabold leading-none sm:text-7xl" />
+            <img
+              src="/brand/broasted-icon-cream.png"
+              alt=""
+              className="hero-brand-rooster h-20 w-20 object-contain sm:h-24 sm:w-24"
+            />
+          </div>
+          <span className="hero-brand-en mt-1 text-3xl font-extrabold italic sm:text-4xl">Broasted</span>
+        </div>
         <p className="font-head mt-2 text-3xl font-extrabold">
           <TypewriterText text={isAr ? "قائمتنا، على ذوقك" : "Your cravings, your choice"} />
         </p>
