@@ -139,3 +139,25 @@
     height: 62px;
   }
 }
+
+/* Gentle, staggered reveal for the landing hero */
+@keyframes broasted-hero-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-reveal {
+  opacity: 0;
+  animation: broasted-hero-reveal .65s cubic-bezier(.22,1,.36,1) both;
+}
+.hero-reveal-1 { animation-delay: .08s; }
+.hero-reveal-2 { animation-delay: .2s; }
+.hero-reveal-3 { animation-delay: .34s; }
+.hero-reveal-4 { animation-delay: .48s; }
+.hero-reveal-5 { animation-delay: .62s; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+}
