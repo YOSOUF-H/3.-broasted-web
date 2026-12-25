@@ -227,7 +227,7 @@ export default function MenuApp({
   return (
     <main dir={isAr ? "rtl" : "ltr"} className="min-h-screen pb-28">
       <header className="hero-section brand-pattern relative overflow-hidden px-5 pb-16 pt-5 text-center text-[#FEB518]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
+        <div className="hero-reveal hero-reveal-1 mx-auto flex max-w-6xl items-center justify-between">
           <button
             onClick={() => setLocale(isAr ? "en" : "ar")}
             className="flex items-center gap-2 rounded-full border border-[#FEB518]/50 px-3 py-2 text-sm"
@@ -248,19 +248,19 @@ export default function MenuApp({
         <img
           src="/brand/broasted-lockup-ar-en-cream.png"
           alt="بروستد Broasted"
-          className="mx-auto mt-8 h-24 w-auto object-contain"
+          className="hero-reveal hero-reveal-2 mx-auto mt-8 h-24 w-auto object-contain"
         />
-        <p className="font-head mt-2 text-3xl font-extrabold">
+        <p className="hero-reveal hero-reveal-3 font-head mt-2 text-3xl font-extrabold">
           {isAr ? "قائمتنا، على ذوقك" : "Your cravings, your choice"}
         </p>
-        <p className="mt-2 text-sm text-[#fff0c8]">
+        <p className="hero-reveal hero-reveal-4 mt-2 text-sm text-[#fff0c8]">
           {isAr
             ? "اختَر وجبتك واستمتع بالطعم المقرمش"
             : "Choose your meal and enjoy the crunch"}
         </p>
         <a
           href="#menu"
-          className="mt-6 inline-flex rounded-full bg-[#FEB518] px-8 py-3 font-head text-lg font-bold text-[#C40001] shadow-lg"
+          className="hero-reveal hero-reveal-5 mt-6 inline-flex rounded-full bg-[#FEB518] px-8 py-3 font-head text-lg font-bold text-[#C40001] shadow-lg"
         >
           {isAr ? "ابدأ الطلب" : "Start order"} <ChevronLeft className="ms-2" />
         </a>
