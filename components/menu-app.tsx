@@ -226,7 +226,7 @@ export default function MenuApp({
   };
   return (
     <main dir={isAr ? "rtl" : "ltr"} className="min-h-screen pb-28">
-      <header className="brand-pattern relative overflow-hidden px-5 pb-12 pt-5 text-center text-[#FEB518]">
+      <header className="hero-section brand-pattern relative overflow-hidden px-5 pb-16 pt-5 text-center text-[#FEB518]">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <button
             onClick={() => setLocale(isAr ? "en" : "ar")}
