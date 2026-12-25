@@ -1,0 +1,11 @@
+node_modules
+.next
+.env*.local
+.env
+coverage
+.env*
+!.env.example
+.vercel
+*.pem
+npm-debug.log*
+tsconfig.tsbuildinfo

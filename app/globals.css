@@ -1,0 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+:root{--red:#C40001;--yellow:#FEB518;--cream:#E9EAE4;--ink:#271b17;--muted:#776d65;--font-body:'Tajawal',sans-serif;--font-head:'Baloo Bhaijaan 2',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f8f6f0;color:var(--ink);font-family:var(--font-body)}button,input,textarea,select{font:inherit}button{cursor:pointer}.font-head{font-family:var(--font-head)}.brand-pattern{background-color:var(--red);background-image:url('/brand/broasted-pattern-tile-cream-transparent.webp');background-size:380px}.brand-shadow{box-shadow:0 18px 55px #4c09091f}.product-stage{perspective:1100px;touch-action:pan-y}.product-card{transform-style:preserve-3d;will-change:transform}.safe-bottom{padding-bottom:max(1rem,env(safe-area-inset-bottom))}
