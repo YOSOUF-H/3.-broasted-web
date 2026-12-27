@@ -16,6 +16,8 @@ import {
   Trash2,
 } from "lucide-react";
 import type { Category, Product, CartLine, Locale } from "@/lib/types";
+import MenuList from "@/components/menu-list";
+import PriceTag from "@/components/price-tag";
 import CartDrawer from "@/components/cart-drawer";
 import { useCart } from "@/lib/cart";
 import { money as formatMoney, unitPrice } from "@/lib/types";
@@ -63,6 +65,7 @@ export default function MenuApp({
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   
   const [custom, setCustom] = useState<Product | null>(null);
   const [variant, setVariant] = useState<string>("");
@@ -118,6 +121,10 @@ export default function MenuApp({
         : offer.discount_value,
     );
   };
+  const priceOf = (p: Product, v = p.variants.find((x) => x.is_available) ?? null, a: Product["add_ons"] = [], qty = 1) => {
+    const line: CartLine = { key: "", product: p, variant: v, addOns: a, removed: [], note: "", quantity: qty };
+    return { was: unitPrice(line) * qty, now: (unitPrice(line) - lineDiscount(line)) * qty };
+  };
   const lineTotal = (line: CartLine) =>
     Math.max(0, unitPrice(line) - lineDiscount(line)) * line.quantity;
   const total = cart.reduce((sum, line) => sum + lineTotal(line), 0);
@@ -154,7 +161,7 @@ export default function MenuApp({
   return (
     <main dir={isAr ? "rtl" : "ltr"} className="public-menu min-h-screen pb-28">
       <header className="hero-section brand-pattern relative overflow-hidden px-5 pb-16 pt-5 text-center text-[#FEB518]">
-        <div className="hero-reveal hero-reveal-1 mx-auto flex max-w-6xl items-center justify-between">
+        <div className="hero-reveal hero-reveal-1 text-white mx-auto flex max-w-6xl items-center justify-between">
           <button
             onClick={() => setLocale(isAr ? "en" : "ar")}
             className="flex items-center gap-2 rounded-full border border-[#FEB518]/50 px-3 py-2 text-sm"
@@ -243,12 +250,15 @@ export default function MenuApp({
             />
           </label>
         </div>
+        <button onClick={() => setShowAll((v) => !v)} aria-pressed={showAll} className="mb-3 rounded-full border-2 border-[#C40001] px-5 py-2 font-bold text-[#C40001]">
+          {showAll ? (isAr ? "عرض وجبة وجبة" : "One at a time") : (isAr ? "عرض الكل" : "View all")}
+        </button>
         <div className="menu-categories mb-7 flex gap-2 overflow-x-auto pb-2">
           {categories.map((c) => (
             <button
               key={c.id}
               onClick={() => setCategory(c.id)}
-              className={`shrink-0 rounded-full px-5 py-2 text-sm font-bold transition ${category === c.id ? "bg-[#FEB518] text-[#C40001] shadow-md" : "border border-[#E9EAE4]/40 bg-[#E9EAE4]/10 text-[#E9EAE4] hover:bg-[#FEB518]/20"}`}
+              className={`shrink-0 rounded-full px-5 py-2 text-sm font-bold ${category === c.id ? "bg-[#C40001] text-white" : "border border-[#271b17]/25 bg-white text-[#271b17]"}`}
             >
               {isAr ? c.name_ar : c.name_en}
             </button>
@@ -258,92 +268,48 @@ export default function MenuApp({
           <div className="rounded-3xl bg-white p-12 text-center text-stone-500">
             {isAr ? "لا توجد أصناف مطابقة" : "No matching items"}
           </div>
+        ) : showAll ? (
+          <MenuList products={filtered} ar={isAr} money={money} priceOf={(p) => priceOf(p)} onPick={openCustomize} />
         ) : (
           <>
             <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_.95fr]">
               <div
-                className="product-stage relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[2rem] bg-[#FEB518] p-5 sm:min-h-[470px]"
+                className="product-stage relative h-[300px] overflow-hidden sm:h-[470px]"
                 onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
                 onTouchEnd={(e) => {
-                  if (touchX.current !== null) {
-                    const dx = e.changedTouches[0].clientX - touchX.current;
-                    if (Math.abs(dx) > 45) move(dx < 0 ? 1 : -1);
-                    touchX.current = null;
-                  }
+                  if (touchX.current === null) return;
+                  const dx = e.changedTouches[0].clientX - touchX.current;
+                  if (Math.abs(dx) > 45) move((dx < 0) === isAr ? -1 : 1);
+                  touchX.current = null;
                 }}
               >
-                <div
-                  className="absolute inset-0 opacity-30"
-                  style={{
-                    backgroundImage:
-                      "url(/brand/broasted-pattern-tile-red-transparent.webp)",
-                    backgroundSize: "280px",
-                  }}
-                />
                 {filtered.map((p, i) => {
                   const offset = i - active;
-                  if (Math.abs(offset) > 2) return null;
+                  if (offset < 0 || offset > 2) return null;
                   return (
                     <motion.div
                       key={p.id}
-                      className="product-card absolute flex h-[82%] w-[75%] items-center justify-center rounded-[2rem] bg-[#E9EAE4] p-3 shadow-xl"
-                      animate={{
-                        x: offset * 75,
-                        y: Math.abs(offset) * 12,
-                        scale:
-                          offset === 0
-                            ? 1
-                            : Math.max(0.72, 1 - Math.abs(offset) * 0.12),
-                        opacity:
-                          offset === 0
-                            ? 1
-                            : Math.max(0.12, 0.48 - Math.abs(offset) * 0.15),
-                        rotateY: offset * (isAr ? -8 : 8),
-                        zIndex: 10 - Math.abs(offset),
-                      }}
-                      transition={{
-                        duration: reduced ? 0 : 0.55,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      onClick={() => offset !== 0 && setActive(i)}
+                      className="absolute inset-y-2 start-[14%] flex w-[72%] items-center justify-center"
+                      initial={false}
+                      animate={{ x: offset * (isAr ? -70 : 70), scale: 1 - offset * 0.22, opacity: 1 - offset * 0.4 }}
+                      style={{ zIndex: 10 - offset }}
+                      transition={{ duration: reduced ? 0 : 0.4 }}
+                      onClick={() => offset && setActive(i)}
                     >
                       {p.image_url ? (
-                        <img
-                          src={p.image_url}
-                          alt={name(p)}
-                          className="h-full w-full object-contain"
-                        />
+                        <img src={p.image_url} alt={name(p)} className="h-full w-full object-contain drop-shadow-xl" />
                       ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center rounded-3xl bg-[#fff9e9] text-[#C40001]">
-                          <img
-                            src="/brand/broasted-icon-cream.png"
-                            className="mb-3 h-24 w-24 rounded-full bg-[#C40001] p-3"
-                          />
-                          <span className="font-head text-xl font-bold">
-                            {name(p)}
-                          </span>
-                          <span className="mt-1 text-xs text-stone-500">
-                            {isAr
-                              ? "أضف صورة الوجبة من لوحة التحكم"
-                              : "Upload a meal photo in admin"}
-                          </span>
-                        </div>
+                        <span className="grid aspect-square h-4/5 place-items-center rounded-full bg-[#C40001] shadow-xl">
+                          <img src="/brand/broasted-icon-cream.png" alt={name(p)} className="w-3/5 object-contain" />
+                        </span>
                       )}
                     </motion.div>
                   );
                 })}
-                <button
-                  onClick={() => move(-1)}
-                  disabled={active === 0}
-                  className="menu-arrow absolute start-3 top-1/2 z-20 rounded-full bg-[#C40001] p-3 text-[#E9EAE4] shadow-lg disabled:opacity-30"
-                >
+                <button onClick={() => move(-1)} disabled={active === 0} aria-label={isAr ? "الوجبة السابقة" : "Previous meal"} className="menu-arrow absolute start-0 top-1/2 z-20 rounded-full disabled:opacity-30">
                   <ChevronRight />
                 </button>
-                <button
-                  onClick={() => move(1)}
-                  disabled={active === filtered.length - 1}
-                  className="menu-arrow absolute end-3 top-1/2 z-20 rounded-full bg-[#C40001] p-3 text-[#E9EAE4] shadow-lg disabled:opacity-30"
-                >
+                <button onClick={() => move(1)} disabled={active === filtered.length - 1} aria-label={isAr ? "الوجبة التالية" : "Next meal"} className="menu-arrow absolute end-0 top-1/2 z-20 rounded-full disabled:opacity-30">
                   <ChevronLeft />
                 </button>
               </div>
@@ -375,19 +341,14 @@ export default function MenuApp({
                     <h2 className="font-head text-4xl font-extrabold">
                       {name(current)}
                     </h2>
-                    <p className="mt-3 max-w-lg leading-8 text-[#E9EAE4]/90">
+                    <p className="mt-3 max-w-lg leading-8 text-[#271b17]">
                       {desc(current)}
                     </p>
-                    <p className="mt-5 text-3xl font-extrabold text-[#FEB518]">
-                      {money(
-                        current.variants.find((v) => v.is_available)
-                          ?.price_minor ?? current.base_price_minor,
-                      )}
-                    </p>
+                    <p className="mt-4"><PriceTag price={priceOf(current)} money={money} ar={isAr} big /></p>
                     <button
                       disabled={!current.is_available}
                       onClick={() => openCustomize(current)}
-                      className="brand-cta mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#FEB518] px-7 py-4 font-head text-lg font-extrabold text-[#C40001] shadow-lg transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                      className="brand-cta mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#FEB518] px-7 py-4 font-head text-lg font-extrabold text-[#271b17] shadow-lg transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
                     >
                       <Plus />
                       {isAr ? "خصص وأضف للطلب" : "Customize & add"}
@@ -399,7 +360,7 @@ export default function MenuApp({
                     <button
                       key={p.id}
                       onClick={() => setActive(i)}
-                      className={`menu-thumb h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition ${i === active ? "border-[#FEB518] ring-2 ring-[#FEB518]/50 scale-105" : "border-[#E9EAE4]/30 bg-[#C40001]"}`}
+                      className={`menu-thumb h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition ${i === active ? "border-[#FEB518] ring-2 ring-[#FEB518]/50 scale-105" : "border-[var(--surface)]/30 bg-[#C40001]"}`}
                     >
                       {p.image_url ? (
                         <img
@@ -432,7 +393,7 @@ export default function MenuApp({
               ? settings?.address_ar || "مواصي خانيونس — شمال مفترق شارع خمسة، مقابل كافيه نايس"
               : settings?.address_en || "Mawasi, Khan Younis"}
           </p>
-          <p className="mt-7 border-t border-[#FEB518]/25 pt-4 text-xs text-[#E9EAE4]/75">
+          <p className="mt-7 border-t border-[#FEB518]/25 pt-4 text-xs text-[var(--surface)]/75">
             © {new Date().getFullYear()} Broasted · {isAr ? "جميع الحقوق محفوظة" : "All rights reserved"}
           </p>
         </div>
@@ -450,7 +411,7 @@ export default function MenuApp({
             </div>
             <button
               onClick={() => setCartOpen(true)}
-              className="flex items-center gap-2 rounded-full bg-[#C40001] px-6 py-3 font-bold text-white"
+              className="flex items-center gap-2 rounded-full bg-[#FEB518] px-6 py-3 font-bold text-[#271b17]"
             >
               <ShoppingBag size={18} />
               {isAr ? "عرض الطلب" : "View order"}{" "}
@@ -502,7 +463,7 @@ export default function MenuApp({
                         />
                         {isAr ? v.name_ar : v.name_en}
                       </span>
-                      <b>{money(v.price_minor)}</b>
+                      <PriceTag price={priceOf(custom, v)} money={money} ar={isAr} />
                     </label>
                   ))
               ) : (
@@ -572,20 +533,11 @@ export default function MenuApp({
                     <Plus size={16} />
                   </button>
                 </div>
-                <b className="text-xl text-[#C40001]">
-                  {money(
-                    ((custom.variants.find((v) => v.id === variant)
-                      ?.price_minor ?? custom.base_price_minor) +
-                      custom.add_ons
-                        .filter((a) => addons.includes(a.id))
-                        .reduce((s, a) => s + a.price_minor, 0)) *
-                      quantity,
-                  )}
-                </b>
+                <PriceTag big money={money} ar={isAr} price={priceOf(custom, custom.variants.find((v) => v.id === variant) ?? null, custom.add_ons.filter((a) => addons.includes(a.id)), quantity)} />
               </div>
               <button
                 onClick={addCustom}
-                className="mt-5 w-full rounded-full bg-[#C40001] py-4 font-bold text-white"
+                className="mt-5 w-full rounded-full bg-[#FEB518] py-4 font-bold text-[#271b17]"
               >
                 {isAr ? "إضافة إلى الطلب" : "Add to order"}
               </button>

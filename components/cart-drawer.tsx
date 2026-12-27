@@ -84,7 +84,7 @@ export default function CartDrawer({ open, onClose, locale, cart, setCart, order
 
   const field = "w-full rounded-xl border p-3 text-base";
   const icon = "grid size-11 shrink-0 place-items-center rounded-full";
-  const primary = "flex w-full items-center justify-center rounded-full bg-[#C40001] px-4 py-3 font-bold text-white disabled:opacity-50";
+  const primary = "flex w-full items-center justify-center rounded-full bg-[#FEB518] px-4 py-3 font-bold text-[#271b17] disabled:opacity-50";
   const set = (key: "name" | "phone" | "address" | "note") => (e: { target: { value: string } }) => setCustomer((c) => ({ ...c, [key]: e.target.value }));
 
   return (
