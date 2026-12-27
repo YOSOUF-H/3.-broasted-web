@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { z } from 'zod';
+import { createHash, randomUUID } from 'node:crypto';
+import { createClient as createAdmin } from '@supabase/supabase-js';
 
 const schema=z.object({
+ request_id:z.string().uuid().optional(),
  locale:z.enum(['ar','en']).default('ar'),
  customer:z.object({
 name: z.string().trim().max(100).optional().default(''),
@@ -19,12 +22,19 @@ export async function POST(req:Request){
   const parsed=schema.safeParse(await req.json());
   if(!parsed.success)return NextResponse.json({error:'يرجى مراجعة بيانات العميل والطلب',details:parsed.error.flatten()},{status:400});
   const db=await createClient();
-  const {data,error}=await db.rpc('create_public_order_with_customer',{
+  const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!serviceKey){console.error('SUPABASE_SERVICE_ROLE_KEY is missing');return NextResponse.json({error:'تعذر معالجة الطلب'},{status:500});}
+  const admin=createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const ip=req.headers.get('x-real-ip')||req.headers.get('x-forwarded-for')?.split(',')[0].trim()||'unknown';
+  const clientKey=createHash('sha256').update(ip).digest('hex');
+  const {data,error}=await admin.rpc('create_public_order_guarded',{
+   p_request_id:parsed.data.request_id??randomUUID(),p_client_key:clientKey,
    p_lines:parsed.data.lines,p_locale:parsed.data.locale,
    p_customer_name:parsed.data.customer.name,p_customer_phone:parsed.data.customer.phone,
    p_fulfillment_type:parsed.data.customer.fulfillment_type,
    p_delivery_address:parsed.data.customer.address||null,p_customer_note:parsed.data.customer.note||null,
   });
+  if(error?.message.includes('rate_limited'))return NextResponse.json({error:'طلبات كثيرة خلال وقت قصير'},{status:429});
   if(error)return NextResponse.json({error:'تعذر إنشاء الطلب. تحقق من توفر الأصناف ثم حاول مجددًا.'},{status:400});
   const order=data as {order_id:string;order_number:string;total_minor:number;items:{name:string;quantity:number;variant:string|null;addons:string[];note:string;line_total_minor:number}[]};
   const settings=await db.from('restaurant_settings').select('whatsapp_number,currency').eq('id',1).maybeSingle();

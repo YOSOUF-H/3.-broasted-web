@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, Trash2, X } from "lucide-react";
 import type { CartLine, Locale } from "@/lib/types";
 import { useDialog } from "@/lib/use-dialog";
+import { clearRequestId, withRequestId } from "@/lib/request-id";
 import { cartSignature, isValidPhone, toLatinDigits, type LastOrder } from "@/lib/cart";
 
 type Props = {
@@ -48,7 +49,7 @@ export default function CartDrawer({ open, onClose, locale, cart, setCart, order
     if (quantity < 1) return remove(line);
     setCart((c) => c.map((x) => (x.key === line.key ? { ...x, quantity: Math.min(20, quantity) } : x)));
   };
-  const sent = () => { setCart([]); setOrder(null); setTried(false); onClose(); };
+  const sent = () => { clearRequestId(); setCart([]); setOrder(null); setTried(false); onClose(); };
 
   const submit = async () => {
     setTried(true);
@@ -63,13 +64,18 @@ export default function CartDrawer({ open, onClose, locale, cart, setCart, order
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+        body: withRequestId({
           locale,
           customer: { ...customer, phone: toLatinDigits(customer.phone) },
           lines: cart.map((l) => ({ product_id: l.product.id, variant_id: l.variant?.id ?? null, add_on_ids: l.addOns.map((a) => a.id), quantity: l.quantity, note: l.note, removed: l.removed })),
         }),
       });
       const data = await res.json();
+      if (res.status === 429) {
+        win?.close();
+        setError(t("وصلتنا طلبات كثيرة خلال وقت قصير. انتظر 10 دقائق أو تواصل مع المطعم.", "Too many orders in a short time. Wait 10 minutes or contact the restaurant."));
+        return;
+      }
       const phone = String(data.whatsapp_number || "").replace(/\D/g, "");
       if (!res.ok || !phone || !data.whatsapp_message) throw new Error(data.error);
       const url = `https://wa.me/${phone}?text=${encodeURIComponent(data.whatsapp_message)}`;

@@ -296,7 +296,7 @@ export default function MenuApp({
                       key={p.id}
                       className="absolute inset-y-2 start-[14%] flex w-[72%] items-center justify-center"
                       initial={false}
-                      animate={{ x: offset * (isAr ? -70 : 70), scale: 1 - offset * 0.22, opacity: 1 - offset * 0.4 }}
+                      animate={{ x: offset * (isAr ? -80 : 80), scale: 1 - offset * 0.18, opacity: 1 - offset * 0.15 }}
                       style={{ zIndex: 10 - offset }}
                       transition={{ duration: reduced ? 0 : 0.4 }}
                       onClick={() => offset && setActive(i)}
@@ -311,10 +311,10 @@ export default function MenuApp({
                     </motion.div>
                   );
                 })}
-                <button onClick={() => move(-1)} disabled={active === 0} aria-label={isAr ? "الوجبة السابقة" : "Previous meal"} className="menu-arrow absolute start-0 top-1/2 z-20 rounded-full disabled:opacity-30">
+                <button onClick={() => move(-1)} disabled={active === 0} aria-label={isAr ? "الوجبة السابقة" : "Previous meal"} className="menu-arrow absolute start-0 bottom-0 z-20 rounded-full disabled:opacity-30">
                   {isAr ? <ChevronRight /> : <ChevronLeft />}
                 </button>
-                <button onClick={() => move(1)} disabled={active === filtered.length - 1} aria-label={isAr ? "الوجبة التالية" : "Next meal"} className="menu-arrow absolute end-0 top-1/2 z-20 rounded-full disabled:opacity-30">
+                <button onClick={() => move(1)} disabled={active === filtered.length - 1} aria-label={isAr ? "الوجبة التالية" : "Next meal"} className="menu-arrow absolute end-0 bottom-0 z-20 rounded-full disabled:opacity-30">
                   {isAr ? <ChevronLeft /> : <ChevronRight />}
                 </button>
               </div>
