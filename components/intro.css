@@ -1,0 +1,17 @@
+.bi { background: #C40001; }
+.bi::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("/brand/broasted-pattern-tile-cream-transparent.webp"); background-size: 380px; animation: bi-fade .8s 3s both; }
+.bi-letter { fill: #FEB518; stroke: #FEB518; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; animation: bi-draw .55s ease-in-out both; }
+.bi-rooster { animation: bi-pop .5s 2.6s cubic-bezier(.3,1.8,.5,1) both; }
+.bi-badge { animation: bi-raise .6s 3s both; }
+.bi-later { animation: bi-fade .5s 3.4s both; }
+@keyframes bi-draw {
+  0% { stroke-dashoffset: 1; fill-opacity: 0; stroke-opacity: 0; }
+  1% { stroke-opacity: 1; }
+  70% { stroke-dashoffset: 0; fill-opacity: 0; }
+  100% { stroke-dashoffset: 0; fill-opacity: 1; stroke-opacity: 1; }
+}
+@keyframes bi-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes bi-raise { from { background: transparent; box-shadow: none; } to { background: #C40001; box-shadow: 10px 14px 28px rgb(60 0 0 / 50%), -6px -6px 18px rgb(255 120 100 / 22%); } }
+@keyframes bi-fade { from { opacity: 0; } to { opacity: 1; } }
+.bi-skip::before, .bi-skip * { animation-delay: 0s !important; animation-duration: .01s !important; }
+@media (prefers-reduced-motion: reduce) { .bi::before, .bi * { animation-delay: 0s !important; animation-duration: .01s !important; } }

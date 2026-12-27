@@ -19,6 +19,7 @@ import type { Category, Product, CartLine, Locale } from "@/lib/types";
 import MenuList from "@/components/menu-list";
 import PriceTag from "@/components/price-tag";
 import { useDialog } from "@/lib/use-dialog";
+import IntroSplash from "@/components/intro-splash";
 import CartDrawer from "@/components/cart-drawer";
 import { useCart } from "@/lib/cart";
 import { money as formatMoney, unitPrice } from "@/lib/types";
@@ -171,43 +172,16 @@ export default function MenuApp({
   };
   return (
     <main dir={isAr ? "rtl" : "ltr"} className="public-menu min-h-screen pb-28">
-      <header className="hero-section brand-pattern relative overflow-hidden px-5 pb-16 pt-5 text-center text-[#FEB518]">
-        <div className="text-white mx-auto flex max-w-6xl items-center justify-between">
-          <button
-            onClick={() => setLocale(isAr ? "en" : "ar")}
-            className="flex items-center gap-2 rounded-full border border-[#FEB518]/50 px-3 py-2 text-sm"
-          >
-            <Languages size={17} />
-            {isAr ? "English" : "العربية"}
-          </button>
-          <span className="text-xs font-bold tracking-widest">
-            <TypewriterText text={`${settings?.name_en || "BROASTED"} • KHAN YOUNIS`} />
-          </span>
-          <span className="w-16" aria-hidden="true" />
-        </div>
-        <div className="hero-reveal hero-reveal-2 hero-brand-lockup mx-auto mt-7 flex flex-col items-center" aria-label="بروستد Broasted">
-          <div className="flex items-center justify-center gap-2 sm:gap-4">
-            <TypewriterText text="بروستد" className="hero-brand-ar font-head text-6xl font-extrabold leading-none sm:text-7xl" />
-            <img
-              src="/brand/broasted-icon-cream.png"
-              alt=""
-              className="hero-brand-rooster h-20 w-20 object-contain sm:h-24 sm:w-24"
-            />
-          </div>
-          <span className="hero-brand-en mt-1 text-3xl font-extrabold italic sm:text-4xl">Broasted</span>
-        </div>
-        <p className="font-head mt-2 text-3xl font-extrabold">
-          <TypewriterText text={isAr ? "قائمتنا، على ذوقك" : "Your cravings, your choice"} />
-        </p>
-        <p className="mt-2 text-sm text-[#fff0c8]">
-          <TypewriterText text={isAr ? "اختَر وجبتك واستمتع بالطعم المقرمش" : "Choose your meal and enjoy the crunch"} />
-        </p>
-        <a
-          href="#menu"
-          className="mt-6 inline-flex rounded-full bg-[#FEB518] px-8 py-3 font-head text-lg font-bold text-[#C40001] shadow-lg"
-        >
-          <TypewriterText text={isAr ? "ابدأ الطلب" : "Start order"} /> {isAr ? <ChevronLeft className="ms-2" /> : <ChevronRight className="ms-2" />}
-        </a>
+      <IntroSplash ar={isAr} onToggleLocale={() => setLocale(isAr ? "en" : "ar")}
+        address={isAr ? settings?.address_ar || "مواصي خانيونس — شمال مفترق شارع خمسة، مقابل كافيه نايس" : settings?.address_en || "Mawasi, Khan Younis"} />
+      <header className="brand-pattern flex items-center justify-between px-4 py-3 text-white">
+        <button onClick={() => setLocale(isAr ? "en" : "ar")} className="rounded-full border border-white/60 px-4 text-sm">
+          {isAr ? "English" : "العربية"}
+        </button>
+        <span className="flex items-center gap-2 text-[#FEB518]">
+          <b className="font-head text-3xl">{isAr ? "بروستد" : "Broasted"}</b>
+          <img src="/brand/broasted-icon-cream.png" alt="" className="h-12 w-12 object-contain" />
+        </span>
       </header>
       <section className="mx-auto max-w-6xl px-4 pt-7">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">

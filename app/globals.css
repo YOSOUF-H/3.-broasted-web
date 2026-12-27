@@ -91,3 +91,12 @@
 /* أهداف لمس 44×44 في الواجهة العامة */
 .public-menu :is(button, a[href], input:not([type="radio"], [type="checkbox"])) { min-height: 44px; min-width: 44px; }
 .public-menu a[href] { display: inline-flex; align-items: center; }
+
+/* شاشة الترحيب */
+.intro-badge { background: #C40001; box-shadow: 0 16px 40px rgb(60 0 0 / 45%), inset 0 2px 3px rgb(255 255 255 / 18%); animation: intro-fade .5s 1.2s both; }
+.intro-logo { animation: intro-reveal 1.3s cubic-bezier(.6,0,.3,1) both; }
+.intro-later { animation: intro-fade .4s 1.7s both; }
+@keyframes intro-reveal { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes intro-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.intro-skip :is(.intro-badge, .intro-logo, .intro-later) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .intro :is(.intro-badge, .intro-logo, .intro-later) { animation: none; } }

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useDialog } from "@/lib/use-dialog";
+import IntroLogo from "./intro-logo";
+import "./intro.css";
 
 const SEEN = "broasted-intro-seen";
 
@@ -26,25 +28,22 @@ export default function IntroSplash({ ar, address, onToggleLocale }: { ar: boole
   return (
     <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={ar ? "مرحباً بكم في بروستد" : "Welcome to Broasted"}
       onClick={() => setSkip(true)}
-      className={`intro brand-pattern fixed inset-0 z-[80] flex h-dvh flex-col items-center px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center outline-none ${skip ? "intro-skip" : ""}`}>
+      className={`bi isolate fixed inset-0 z-[80] flex h-dvh flex-col items-center px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center outline-none ${skip ? "bi-skip" : ""}`}>
       <button onClick={onToggleLocale} className="self-end rounded-full border border-white/60 px-4 text-sm text-white">
         {ar ? "English" : "العربية"}
       </button>
       <div className="flex flex-1 flex-col items-center justify-center">
-        <div className="intro-badge rounded-[45%] px-10 py-8">
-          <div className="intro-logo flex flex-col items-center text-[#FEB518]">
-            <img src="/brand/broasted-icon-cream.png" alt="" className="h-24 w-24 object-contain" />
-            <span dir="rtl" className="font-head text-6xl font-extrabold leading-tight">بروستد</span>
-            <span dir="ltr" className="font-head text-3xl font-extrabold italic">Broasted</span>
-          </div>
+        <div className="bi-badge flex flex-col items-center rounded-[45%] px-4 py-6">
+          <img src="/brand/broasted-icon-cream.png" alt="" className="bi-rooster h-24 w-24 object-contain" />
+          <IntroLogo />
         </div>
-        <p className="intro-later font-head mt-6 text-3xl font-extrabold text-white">{ar ? "المنيو" : "MENU"}</p>
-        <p className="intro-later mt-1 text-white">{ar ? "اختَر وجبتك واستمتع بالطعم المقرمش" : "Choose your meal and enjoy the crunch"}</p>
+        <p className="bi-later font-head mt-6 text-3xl font-extrabold text-white">{ar ? "المنيو" : "MENU"}</p>
+        <p className="bi-later mt-1 text-white">{ar ? "اختَر وجبتك واستمتع بالطعم المقرمش" : "Choose your meal and enjoy the crunch"}</p>
       </div>
-      <button onClick={close} className="intro-later w-full max-w-xs rounded-full bg-[#FEB518] py-4 font-head text-xl font-extrabold text-[#271b17] shadow-xl">
+      <button onClick={close} className="bi-later w-full max-w-xs rounded-full bg-[#FEB518] py-4 font-head text-xl font-extrabold text-[#271b17] shadow-xl">
         {ar ? "يلا نطلب ←" : "Let’s order →"}
       </button>
-      <p className="intro-later mt-4 text-sm text-white">{address}</p>
+      <p className="bi-later mt-4 text-sm text-white">{address}</p>
     </div>
   );
 }
