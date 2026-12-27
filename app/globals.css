@@ -58,26 +58,6 @@
   }
 }
 
-/* Character-paced typewriter reveal without splitting Arabic letter shaping */
-@keyframes broasted-type-ar {
-  from { clip-path: inset(0 0 0 100%); }
-  to { clip-path: inset(0); }
-}
-@keyframes broasted-type-ltr {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
-}
-.hero-typewriter {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  vertical-align: bottom;
-  white-space: nowrap;
-  animation: broasted-type-ar calc(var(--typing-steps) * 48ms) steps(var(--typing-steps), end) both;
-}
-[dir="ltr"] .hero-typewriter {
-  animation-name: broasted-type-ltr;
-}
 .brand-footer {
   position: relative;
   isolation: isolate;
@@ -103,11 +83,9 @@
 }
 .footer-divider { background: #FEB518; }
 @media (max-width: 640px) {
-  .hero-typewriter { white-space: normal; }
   .brand-footer { border-radius: 2.25rem 2.25rem 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-typewriter { animation: none; clip-path: none; }
 }
 
 /* أهداف لمس 44×44 في الواجهة العامة */

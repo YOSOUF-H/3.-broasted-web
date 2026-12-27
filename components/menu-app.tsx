@@ -18,21 +18,13 @@ import {
 import type { Category, Product, CartLine, Locale } from "@/lib/types";
 import MenuList from "@/components/menu-list";
 import PriceTag from "@/components/price-tag";
+import { useDialog } from "@/lib/use-dialog";
 import CartDrawer from "@/components/cart-drawer";
 import { useCart } from "@/lib/cart";
 import { money as formatMoney, unitPrice } from "@/lib/types";
 
 function TypewriterText({ text, className = "" }: { text: string; className?: string }) {
-  const steps = Math.max(1, Array.from(text).length);
-  return (
-    <span
-      aria-label={text}
-      className={`hero-typewriter ${className}`}
-      style={{ "--typing-steps": steps } as React.CSSProperties}
-    >
-      <span aria-hidden="true">{text}</span>
-    </span>
-  );
+  return <span className={className}>{text}</span>;
 }
 
 export default function MenuApp({
@@ -59,6 +51,7 @@ export default function MenuApp({
     address_ar?: string;
     address_en?: string;
     currency?: string;
+    opening_hours?: Record<string, unknown>;
   };
 }) {
   const [locale, setLocale] = useState<Locale>("ar");
@@ -78,10 +71,28 @@ export default function MenuApp({
   const reduced = useReducedMotion();
   const touchX = useRef<number | null>(null);
   const isAr = locale === "ar";
+  const [localeReady, setLocaleReady] = useState(false);
+  useEffect(() => {
+    try { if (localStorage.getItem("broasted-locale") === "en") setLocale("en"); } catch {}
+    setLocaleReady(true);
+  }, []);
+  useEffect(() => {
+    if (!localeReady) return;
+    try { localStorage.setItem("broasted-locale", locale); } catch {}
+    document.documentElement.lang = locale;
+    document.documentElement.dir = isAr ? "rtl" : "ltr";
+  }, [locale, localeReady, isAr]);
+  const opening = settings?.opening_hours ?? {};
+  const hours = typeof opening[locale] === "string" ? (opening[locale] as string) : Object.entries(opening)
+    .filter(([k, v]) => k !== "ar" && k !== "en" && typeof v === "string" && v)
+    .map(([k, v]) => `${k}: ${v}`).join(" · ");
+  const modalRef = useDialog(!!custom, () => setCustom(null));
   const money = (minor: number) =>
     formatMoney(minor, settings?.currency || "ILS", isAr ? "ar-PS" : "en-US");
   const onDropped = useCallback((d: { ar: string; en: string }[]) => {
-    setNotice(`أُزيل من سلتك لعدم توفره: ${d.map((x) => x.ar).join("، ")}`);
+    let en = false;
+    try { en = localStorage.getItem("broasted-locale") === "en"; } catch {}
+    setNotice(en ? `Removed (unavailable): ${d.map((x) => x.en).join(", ")}` : `أُزيل من سلتك لعدم توفره: ${d.map((x) => x.ar).join("، ")}`);
     setTimeout(() => setNotice(""), 8000);
   }, []);
   const { cart, setCart, order, setOrder } = useCart(products, onDropped);
@@ -161,7 +172,7 @@ export default function MenuApp({
   return (
     <main dir={isAr ? "rtl" : "ltr"} className="public-menu min-h-screen pb-28">
       <header className="hero-section brand-pattern relative overflow-hidden px-5 pb-16 pt-5 text-center text-[#FEB518]">
-        <div className="hero-reveal hero-reveal-1 text-white mx-auto flex max-w-6xl items-center justify-between">
+        <div className="text-white mx-auto flex max-w-6xl items-center justify-between">
           <button
             onClick={() => setLocale(isAr ? "en" : "ar")}
             className="flex items-center gap-2 rounded-full border border-[#FEB518]/50 px-3 py-2 text-sm"
@@ -172,14 +183,9 @@ export default function MenuApp({
           <span className="text-xs font-bold tracking-widest">
             <TypewriterText text={`${settings?.name_en || "BROASTED"} • KHAN YOUNIS`} />
           </span>
-          <a
-            href="/admin"
-            className="text-xs underline decoration-[#FEB518]/60"
-          >
-            {isAr ? "الإدارة" : "Admin"}
-          </a>
+          <span className="w-16" aria-hidden="true" />
         </div>
-        <div className="hero-brand-lockup mx-auto mt-7 flex flex-col items-center" aria-label="بروستد Broasted">
+        <div className="hero-reveal hero-reveal-2 hero-brand-lockup mx-auto mt-7 flex flex-col items-center" aria-label="بروستد Broasted">
           <div className="flex items-center justify-center gap-2 sm:gap-4">
             <TypewriterText text="بروستد" className="hero-brand-ar font-head text-6xl font-extrabold leading-none sm:text-7xl" />
             <img
@@ -198,13 +204,13 @@ export default function MenuApp({
         </p>
         <a
           href="#menu"
-          className="hero-reveal hero-reveal-5 mt-6 inline-flex rounded-full bg-[#FEB518] px-8 py-3 font-head text-lg font-bold text-[#C40001] shadow-lg"
+          className="mt-6 inline-flex rounded-full bg-[#FEB518] px-8 py-3 font-head text-lg font-bold text-[#C40001] shadow-lg"
         >
-          <TypewriterText text={isAr ? "ابدأ الطلب" : "Start order"} /> <ChevronLeft className="ms-2" />
+          <TypewriterText text={isAr ? "ابدأ الطلب" : "Start order"} /> {isAr ? <ChevronLeft className="ms-2" /> : <ChevronRight className="ms-2" />}
         </a>
       </header>
       <section className="mx-auto max-w-6xl px-4 pt-7">
-        <div className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 shadow-sm sm:grid-cols-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
           <div className="flex items-center gap-2 text-sm">
             <MapPin className="text-[#C40001]" size={18} />
             <span>
@@ -214,14 +220,12 @@ export default function MenuApp({
                 : settings?.address_en || "Mawasi, Khan Younis"}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Clock className="text-[#C40001]" size={18} />
-            <span>
-              {isAr
-                ? "يرجى التواصل لمعرفة ساعات العمل"
-                : "Contact us for opening hours"}
-            </span>
-          </div>
+          {hours && (
+            <div className="flex items-center gap-2 text-sm">
+              <Clock className="shrink-0 text-[#C40001]" size={18} />
+              <span>{hours}</span>
+            </div>
+          )}
           <a
             className="col-span-2 text-sm font-bold text-[#C40001] sm:col-span-1 sm:text-end"
             href={`https://wa.me/${(settings?.whatsapp_number || "970567335626").replace(/\D/g, "")}`}
@@ -245,6 +249,7 @@ export default function MenuApp({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label={isAr ? "بحث" : "Search"}
               placeholder={isAr ? "ابحث عن وجبتك" : "Search meals"}
               className="w-full bg-transparent text-sm outline-none"
             />
@@ -307,10 +312,10 @@ export default function MenuApp({
                   );
                 })}
                 <button onClick={() => move(-1)} disabled={active === 0} aria-label={isAr ? "الوجبة السابقة" : "Previous meal"} className="menu-arrow absolute start-0 top-1/2 z-20 rounded-full disabled:opacity-30">
-                  <ChevronRight />
+                  {isAr ? <ChevronRight /> : <ChevronLeft />}
                 </button>
                 <button onClick={() => move(1)} disabled={active === filtered.length - 1} aria-label={isAr ? "الوجبة التالية" : "Next meal"} className="menu-arrow absolute end-0 top-1/2 z-20 rounded-full disabled:opacity-30">
-                  <ChevronLeft />
+                  {isAr ? <ChevronLeft /> : <ChevronRight />}
                 </button>
               </div>
               <div className="min-w-0">
@@ -323,15 +328,9 @@ export default function MenuApp({
                     transition={{ duration: reduced ? 0 : 0.22 }}
                   >
                     <div className="mb-3 flex items-center gap-2">
-                      <span className="rounded-full bg-[#FEB518] px-3 py-1 text-xs font-extrabold text-[#C40001]">
-                        {current.is_featured
-                          ? isAr
-                            ? "الأكثر طلبًا"
-                            : "Popular"
-                          : isAr
-                            ? "طازج يوميًا"
-                            : "Fresh daily"}
-                      </span>
+                      {current.is_featured && (
+                        <span className="rounded-full bg-[#FEB518] px-3 py-1 text-xs font-extrabold text-[#271b17]">{isAr ? "مميز" : "Featured"}</span>
+                      )}
                       {!current.is_available && (
                         <span className="rounded-full bg-red-100 px-3 py-1 text-xs text-red-700">
                           {isAr ? "نفد" : "Sold out"}
@@ -360,6 +359,8 @@ export default function MenuApp({
                     <button
                       key={p.id}
                       onClick={() => setActive(i)}
+                      aria-label={name(p)}
+                      aria-current={i === active}
                       className={`menu-thumb h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition ${i === active ? "border-[#FEB518] ring-2 ring-[#FEB518]/50 scale-105" : "border-[var(--surface)]/30 bg-[#C40001]"}`}
                     >
                       {p.image_url ? (
@@ -430,6 +431,7 @@ export default function MenuApp({
             onClick={() => setCustom(null)}
           >
             <motion.div
+              ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={isAr ? "خصص وجبتك" : "Customize meal"}
               onClick={(e) => e.stopPropagation()}
               initial={{ y: 80 }}
               animate={{ y: 0 }}
@@ -440,7 +442,7 @@ export default function MenuApp({
                 <h3 className="font-head text-2xl font-bold">
                   {isAr ? "خصص وجبتك" : "Customize meal"}
                 </h3>
-                <button onClick={() => setCustom(null)}>
+                <button onClick={() => setCustom(null)} aria-label={isAr ? "إغلاق" : "Close"}>
                   <X />
                 </button>
               </div>
@@ -522,12 +524,14 @@ export default function MenuApp({
               <div className="mt-5 flex items-center justify-between">
                 <div className="flex items-center gap-4 rounded-full bg-stone-100 p-2">
                   <button
+                    aria-label={isAr ? "إنقاص الكمية" : "Decrease quantity"}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   >
                     <Minus size={16} />
                   </button>
                   <b>{quantity}</b>
                   <button
+                    aria-label={isAr ? "زيادة الكمية" : "Increase quantity"}
                     onClick={() => setQuantity((q) => Math.min(20, q + 1))}
                   >
                     <Plus size={16} />

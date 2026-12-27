@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, Trash2, X } from "lucide-react";
 import type { CartLine, Locale } from "@/lib/types";
+import { useDialog } from "@/lib/use-dialog";
 import { cartSignature, isValidPhone, toLatinDigits, type LastOrder } from "@/lib/cart";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
 export default function CartDrawer({ open, onClose, locale, cart, setCart, order, setOrder, money, lineTotal, total }: Props) {
   const ar = locale === "ar";
   const t = (a: string, e: string) => (ar ? a : e);
+  const dialogRef = useDialog(open, onClose);
   const [customer, setCustomer] = useState({ name: "", phone: "", fulfillment_type: "delivery" as "delivery" | "pickup", address: "", note: "" });
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -91,7 +93,7 @@ export default function CartDrawer({ open, onClose, locale, cart, setCart, order
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-50 flex justify-end bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-          <motion.div role="dialog" aria-modal="true" aria-label={t("طلبك", "Your order")} onClick={(e) => e.stopPropagation()}
+          <motion.div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("طلبك", "Your order")} onClick={(e) => e.stopPropagation()}
             initial={{ x: ar ? "-100%" : "100%" }} animate={{ x: 0 }} exit={{ x: ar ? "-100%" : "100%" }}
             className="flex h-dvh w-full max-w-md flex-col bg-white text-[#271b17]">
             <div className="flex items-center justify-between border-b px-4 py-2">
@@ -148,6 +150,7 @@ export default function CartDrawer({ open, onClose, locale, cart, setCart, order
                         aria-label={t("رقم الهاتف", "Phone number")} placeholder={delivery ? t("رقم الهاتف (مطلوب)", "Phone number (required)") : t("رقم الهاتف (اختياري)", "Phone number (optional)")} />
                       {tried && phoneError && <p role="alert" className="text-sm font-bold text-[#C40001]">{phoneError}</p>}
                       {delivery && <input className={field} autoComplete="street-address" maxLength={300} value={customer.address} onChange={set("address")} aria-invalid={tried && !!addressError} aria-label={t("عنوان التوصيل", "Delivery address")} placeholder={t("عنوان التوصيل بالتفصيل", "Delivery address")} />}
+                      {delivery && <p className="text-sm font-bold">{t("رسوم التوصيل تُحدد عند تأكيد الطلب", "The delivery fee is set when your order is confirmed")}</p>}
                       {tried && addressError && <p role="alert" className="text-sm font-bold text-[#C40001]">{addressError}</p>}
                       <textarea className={field} maxLength={300} value={customer.note} onChange={set("note")} aria-label={t("ملاحظة", "Note")} placeholder={t("ملاحظة إضافية (اختياري)", "Additional note (optional)")} />
                     </div>
