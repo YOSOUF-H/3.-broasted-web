@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft,
@@ -16,6 +16,8 @@ import {
   Trash2,
 } from "lucide-react";
 import type { Category, Product, CartLine, Locale } from "@/lib/types";
+import CartDrawer from "@/components/cart-drawer";
+import { useCart } from "@/lib/cart";
 import { money as formatMoney, unitPrice } from "@/lib/types";
 
 function TypewriterText({ text, className = "" }: { text: string; className?: string }) {
@@ -61,36 +63,25 @@ export default function MenuApp({
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [cart, setCart] = useState<CartLine[]>([]);
+  
   const [custom, setCustom] = useState<Product | null>(null);
   const [variant, setVariant] = useState<string>("");
   const [addons, setAddons] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
+  
   const [notice, setNotice] = useState("");
-  const [customer, setCustomer] = useState({
-    name: "",
-    phone: "",
-    fulfillment_type: "delivery" as "delivery" | "pickup",
-    address: "",
-    note: "",
-  });
   const reduced = useReducedMotion();
   const touchX = useRef<number | null>(null);
   const isAr = locale === "ar";
   const money = (minor: number) =>
     formatMoney(minor, settings?.currency || "ILS", isAr ? "ar-PS" : "en-US");
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("broasted-cart");
-      if (saved) setCart(JSON.parse(saved));
-    } catch {}
+  const onDropped = useCallback((d: { ar: string; en: string }[]) => {
+    setNotice(`أُزيل من سلتك لعدم توفره: ${d.map((x) => x.ar).join("، ")}`);
+    setTimeout(() => setNotice(""), 8000);
   }, []);
-  useEffect(() => {
-    localStorage.setItem("broasted-cart", JSON.stringify(cart));
-  }, [cart]);
+  const { cart, setCart, order, setOrder } = useCart(products, onDropped);
   const filtered = useMemo(
     () =>
       products.filter(
@@ -160,85 +151,8 @@ export default function MenuApp({
     setNotice(isAr ? "أُضيفت الوجبة إلى طلبك" : "Added to your order");
     setTimeout(() => setNotice(""), 2200);
   };
-  const changeQty = (key: string, d: number) =>
-    setCart((c) =>
-      c
-        .map((l) => (l.key === key ? { ...l, quantity: l.quantity + d } : l))
-        .filter((l) => l.quantity > 0),
-    );
-
-  const submitOrder = async () => {
-    if (!cart.length) return;
-
-    // فتح النافذة مباشرة عند ضغط المستخدم لتجنب حظر النوافذ المنبثقة
-    const whatsappWindow = window.open("about:blank", "_blank");
-
-    if (whatsappWindow) {
-      whatsappWindow.opener = null;
-      whatsappWindow.document.title = "WhatsApp";
-    }
-
-    setBusy(true);
-
-    try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          locale,
-          customer,
-          lines: cart.map((l) => ({
-            product_id: l.product.id,
-            variant_id: l.variant?.id ?? null,
-            add_on_ids: l.addOns.map((a) => a.id),
-            quantity: l.quantity,
-            note: l.note,
-            removed: l.removed,
-          })),
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "تعذر إنشاء الطلب");
-      }
-
-      const phone = String(data.whatsapp_number || "").replace(/\D/g, "");
-
-      if (!phone || !data.whatsapp_message) {
-        throw new Error("تعذر تجهيز بيانات التواصل عبر واتساب");
-      }
-
-      const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(data.whatsapp_message)}`;
-
-      if (whatsappWindow && !whatsappWindow.closed) {
-        whatsappWindow.location.href = whatsappUrl;
-      } else {
-        window.location.assign(whatsappUrl);
-      }
-
-      setNotice(
-        isAr
-          ? `طلبك رقم ${data.order_number} بانتظار تأكيد المطعم`
-          : `Order ${data.order_number} is awaiting restaurant confirmation`,
-      );
-
-      setCart([]);
-      setCartOpen(false);
-    } catch (e) {
-      if (whatsappWindow && !whatsappWindow.closed) {
-        whatsappWindow.close();
-      }
-
-      setNotice(e instanceof Error ? e.message : "حدث خطأ");
-    } finally {
-      setBusy(false);
-      setTimeout(() => setNotice(""), 5000);
-    }
-  };
   return (
-    <main dir={isAr ? "rtl" : "ltr"} className="min-h-screen pb-28">
+    <main dir={isAr ? "rtl" : "ltr"} className="public-menu min-h-screen pb-28">
       <header className="hero-section brand-pattern relative overflow-hidden px-5 pb-16 pt-5 text-center text-[#FEB518]">
         <div className="hero-reveal hero-reveal-1 mx-auto flex max-w-6xl items-center justify-between">
           <button
@@ -679,174 +593,8 @@ export default function MenuApp({
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence>
-        {cartOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex justify-end bg-black/50"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setCartOpen(false)}
-          >
-            <motion.div
-              onClick={(e) => e.stopPropagation()}
-              initial={{ x: isAr ? "100%" : "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: isAr ? "100%" : "-100%" }}
-              className="safe-bottom flex h-full w-full max-w-md flex-col bg-white p-5"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="font-head text-2xl font-bold">
-                  {isAr ? "طلبك" : "Your order"}
-                </h3>
-                <button onClick={() => setCartOpen(false)}>
-                  <X />
-                </button>
-              </div>
-              <div className="mt-5 flex-1 space-y-3 overflow-y-auto">
-                {cart.map((l) => (
-                  <div key={l.key} className="rounded-2xl border p-4">
-                    <div className="flex justify-between gap-2">
-                      <b>{name(l.product)}</b>
-                      <button
-                        onClick={() =>
-                          setCart((c) => c.filter((x) => x.key !== l.key))
-                        }
-                        className="text-red-600"
-                      >
-                        <Trash2 size={17} />
-                      </button>
-                    </div>
-                    <p className="mt-1 text-xs text-stone-500">
-                      {l.variant
-                        ? isAr
-                          ? l.variant.name_ar
-                          : l.variant.name_en
-                        : ""}{" "}
-                      {l.addOns
-                        .map((a) => (isAr ? a.name_ar : a.name_en))
-                        .join("، ")}
-                    </p>
-                    {l.note && <p className="mt-1 text-xs">{l.note}</p>}
-                    <div className="mt-3 flex items-center justify-between">
-                      <div className="flex items-center gap-3 rounded-full bg-stone-100 px-3 py-1">
-                        <button onClick={() => changeQty(l.key, -1)}>
-                          <Minus size={14} />
-                        </button>
-                        <b>{l.quantity}</b>
-                        <button onClick={() => changeQty(l.key, 1)}>
-                          <Plus size={14} />
-                        </button>
-                      </div>
-                      <b>{money(lineTotal(l))}</b>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="border-t pt-4">
-                <div className="mb-3 space-y-2">
-                  <h4 className="font-bold">
-                    {isAr ? "بيانات استلام الطلب" : "Order details"}
-                  </h4>
-                  <input
-                    value={customer.name}
-                    onChange={(e) =>
-                      setCustomer({ ...customer, name: e.target.value })
-                    }
-                    placeholder={isAr ? "اسمك الكامل" : "Your full name"}
-                    className="w-full rounded-xl border p-3 text-sm"
-                  />
-                  <input
-                    type="tel"
-                    value={customer.phone}
-                    onChange={(e) =>
-                      setCustomer({ ...customer, phone: e.target.value })
-                    }
-                    placeholder={isAr ? "رقم الهاتف" : "Phone number"}
-                    className="w-full rounded-xl border p-3 text-sm"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCustomer({
-                          ...customer,
-                          fulfillment_type: "delivery",
-                        })
-                      }
-                      className={`rounded-xl border p-2 text-sm font-bold ${customer.fulfillment_type === "delivery" ? "border-[#C40001] bg-red-50 text-[#C40001]" : ""}`}
-                    >
-                      {isAr ? "توصيل" : "Delivery"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCustomer({ ...customer, fulfillment_type: "pickup" })
-                      }
-                      className={`rounded-xl border p-2 text-sm font-bold ${customer.fulfillment_type === "pickup" ? "border-[#C40001] bg-red-50 text-[#C40001]" : ""}`}
-                    >
-                      {isAr ? "استلام من المطعم" : "Pickup"}
-                    </button>
-                  </div>
-                  {customer.fulfillment_type === "delivery" && (
-                    <input
-                      required
-                      value={customer.address}
-                      onChange={(e) =>
-                        setCustomer({ ...customer, address: e.target.value })
-                      }
-                      placeholder={
-                        isAr ? "عنوان التوصيل بالتفصيل" : "Delivery address"
-                      }
-                      className="w-full rounded-xl border p-3 text-sm"
-                    />
-                  )}
-                  <textarea
-                    value={customer.note}
-                    onChange={(e) =>
-                      setCustomer({ ...customer, note: e.target.value })
-                    }
-                    placeholder={
-                      isAr
-                        ? "ملاحظة إضافية (اختياري)"
-                        : "Additional note (optional)"
-                    }
-                    className="w-full rounded-xl border p-3 text-sm"
-                  />
-                </div>
-                <div className="mb-4 flex justify-between text-lg font-bold">
-                  <span>{isAr ? "الإجمالي" : "Total"}</span>
-                  <span className="text-[#C40001]">{money(total)}</span>
-                </div>
-                <button
-                  disabled={
-                    busy ||
-                    !cart.length ||
-                    (customer.fulfillment_type === "delivery" &&
-                      customer.address.trim().length < 5)
-                  }
-                  onClick={submitOrder}
-                  className="w-full rounded-full bg-[#C40001] py-4 font-bold text-white disabled:opacity-50"
-                >
-                  {busy
-                    ? isAr
-                      ? "جارٍ تجهيز الطلب..."
-                      : "Preparing..."
-                    : isAr
-                      ? "تأكيد الطلب عبر واتساب"
-                      : "Confirm via WhatsApp"}
-                </button>
-                <button
-                  onClick={() => setCartOpen(false)}
-                  className="mt-3 w-full rounded-full border py-3 font-bold"
-                >
-                  {isAr ? "إضافة المزيد" : "Add more"}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} locale={locale} cart={cart} setCart={setCart}
+        order={order} setOrder={setOrder} money={money} lineTotal={lineTotal} total={total} />
       <AnimatePresence>
         {notice && (
           <motion.div

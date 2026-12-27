@@ -213,3 +213,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-typewriter { animation: none; clip-path: none; }
 }
+
+/* أهداف لمس 44×44 في الواجهة العامة */
+.public-menu :is(button, a[href], input:not([type="radio"], [type="checkbox"])) { min-height: 44px; min-width: 44px; }
+.public-menu a[href] { display: inline-flex; align-items: center; }
